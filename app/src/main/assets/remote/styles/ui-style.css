@@ -1,0 +1,159 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Shared Bento-style selector: same artwork, layout and dimensions in both UIs. */
+.ui-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ui-style-choice {
+  box-sizing: border-box; min-width: 0; width: 100%; height: 100%;
+  display: grid; grid-template-rows: auto auto; align-content: space-between; gap: 11px;
+  padding: 22px; border: 1px solid var(--line, var(--hairline)); border-radius: 28px;
+  background: var(--panel, var(--surface)); color: var(--bone, var(--ink));
+  text-align: left; cursor: pointer; transition: transform .18s, border-color .18s;
+}
+.ui-style-choice:hover { transform: translateY(-2px); }
+.ui-style-choice[aria-pressed="true"] { border-color: var(--filled, var(--accent)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--filled, var(--accent)) 30%, transparent); }
+.ui-style-choice:focus-visible { outline: 3px solid var(--filled, var(--accent)); outline-offset: 2px; }
+.ui-style-choice__label { font: 600 22px/1.15 'Fraunces', serif; }
+.ui-style-preview { box-sizing: border-box; width: 100%; height: auto; display: block; overflow: hidden; background: transparent; border-radius: 8px; }
+.ui-style-svg { display: block; width: 100%; height: auto; }
+.ui-style-svg--wide { display: none; }
+@media (min-width: 800px) {
+  .ui-style-svg--narrow { display: none; }
+  .ui-style-svg--wide { display: block; }
+}
+.ui-style-preview__head { display: flex; align-items: center; gap: 5px; }
+.ui-style-preview__head i:first-child { width: 7px; height: 7px; border-radius: 50%; background: #c75151; }
+.ui-style-preview__head i:last-child { width: 38px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.55); }
+.ui-style-preview__body { display: grid; grid-template-columns: 1.4fr 1fr; gap: 6px; min-height: 0; }
+.ui-style-preview__main { display: grid; grid-template-columns: repeat(2,1fr); gap: 4px; padding: 5px; background: #393336; border-radius: 4px; }
+.ui-style-preview__main i { border-radius: 3px; background: #604344; }
+.ui-style-preview__main i:nth-child(2), .ui-style-preview__main i:nth-child(3) { background: #393336; }
+.ui-style-preview__side { display: grid; gap: 4px; }
+.ui-style-preview__side i { border-radius: 4px; background: #393336; }
+.ui-style-preview__side i:first-child { background: #604344; }
+.ui-style-choice--bento .ui-style-preview:not(:has(.ui-style-svg)) { background: #111014; border-radius: 17px; }
+.ui-style-choice--bento .ui-style-preview__head i:first-child { background: #c9ff36; }
+.ui-style-choice--bento .ui-style-preview__main { background: #b6a4e8; border-radius: 11px; }
+.ui-style-choice--bento .ui-style-preview__main i, .ui-style-choice--bento .ui-style-preview__side i:first-child { background: #c9ff36; border-radius: 7px; }
+.ui-style-choice--bento .ui-style-preview__main i:nth-child(2), .ui-style-choice--bento .ui-style-preview__side i:last-child { background: #80d7ca; }
+.ui-style-choice--bento .ui-style-preview__main i:nth-child(3) { background: #f4a9ae; }
+@media (max-width: 480px) { .ui-style-choice { padding: 14px; border-radius: 22px; } .ui-style-choice__label { font-size: 20px; } }
+
+/* Shared Display scale control: the same pills in both UIs. The value itself
+   is js/ui-scale.js's (a CSS zoom on the root, chosen before first paint);
+   these pills only pick a step. Pill ink follows each UI's own filled pair:
+   --filled/--on-filled in Classic, --accent/--on-accent in Bento. */
+.ui-scale { display: grid; gap: 10px; }
+.ui-scale-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-scale-choice {
+  box-sizing: border-box; min-width: 0; min-height: 40px; padding: 8px 16px;
+  border: 1px solid var(--line, var(--hairline)); border-radius: 999px;
+  background: var(--panel, var(--surface)); color: var(--bone, var(--ink));
+  font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1.2; text-align: center; cursor: pointer;
+  transition: border-color .18s, background .18s, color .18s;
+}
+.ui-scale-choice:hover { border-color: var(--filled, var(--accent)); }
+.ui-scale-choice[aria-pressed="true"] {
+  background: var(--filled, var(--accent)); color: var(--on-filled, var(--on-accent));
+  border-color: transparent;
+}
+.ui-scale-choice:focus-visible { outline: 3px solid var(--filled, var(--accent)); outline-offset: 2px; }
+.ui-scale-note { margin: 0; font-size: 13px; line-height: 1.5; opacity: .72; }
+/* Saved workspaces live below the stock chart arrangements in either skin. */
+.chart-layout-presets {
+  display: grid; gap: 12px; min-width: 0; margin-top: 16px; padding-top: 18px;
+  border-top: 1px solid var(--line, var(--hairline));
+  --preset-line: var(--line, var(--hairline));
+  --preset-muted: var(--muted, var(--ink-dim));
+}
+/* Align against the input itself, not the label + input group. */
+.chart-layout-presets__save {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px;
+}
+.chart-layout-presets__save .field { min-width: 0; margin: 0; }
+.chart-layout-presets__save .field input, .chart-layout-presets__save > button {
+  box-sizing: border-box; height: 46px; min-height: 46px; margin: 0; padding-block: 0; border-radius: 12px;
+}
+.chart-layout-presets__save > button { white-space: nowrap; }
+.chart-layout-preset {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  padding: 4px; min-width: 0; border: 1px solid var(--preset-line); border-radius: 14px;
+  background: var(--panel-2, var(--surface));
+}
+.chart-layout-preset__load {
+  min-width: 0; display: grid; gap: 4px; padding: 9px 11px; border: 0; border-radius: 10px;
+  background: transparent; color: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer;
+}
+.chart-layout-preset__load:not(:disabled):hover { background: var(--panel, var(--surface-2)); }
+.chart-layout-preset__meta { font-size: 12px; color: var(--preset-muted); }
+.chart-layout-preset__feeds { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.chart-layout-preset__feed { max-width: 100%; padding: 3px 7px; border: 1px solid var(--preset-line); border-radius: 6px; font-size: 12px; line-height: 1.4; }
+.chart-layout-preset__feed b { margin-inline-end: 5px; color: var(--preset-muted); }
+.chart-layout-preset > .button--icon {
+  width: 42px; height: 42px; padding: 0; margin-inline-end: 3px; border-radius: 10px;
+  background: transparent; border: 1px solid transparent; color: var(--preset-muted);
+}
+.chart-layout-preset > .button--icon:hover { border-color: var(--preset-line); color: var(--red, var(--rose)); }
+.chart-layout-preset button:focus-visible { outline: 2px solid var(--filled, var(--accent)); outline-offset: -2px; }
+/* Capture belongs to the journal composer, including on narrow screens. */
+.send-journal__capture-card { display:grid; gap:10px; border-radius:20px; padding:18px; background:linear-gradient(160deg,#deff62,#bef23b); color:#141806; }
+.send-journal__capture-head { display:flex; align-items:flex-start; justify-content:space-between; }
+.send-journal__capture-head svg { box-sizing:content-box; padding:7px; border-radius:40%; background:#141806; color:#cdff57; }
+.send-journal__capture-head span { font-size:11px; opacity:.5; }
+.send-journal__capture-card :is(.field__label,.send-journal__hint) { color:inherit; opacity:.75; }
+.send-journal__capture-card .chip { border-radius:999px; border:1px solid rgba(0,0,0,.24); color:inherit; background:rgba(0,0,0,.08); }
+.send-journal__capture-card .chip--active { background:#141806; color:#deff62; }
+.journal-view-picker { display:grid; justify-items:start; gap:8px; min-width:0; margin-top:10px; }
+.journal-view-picker__controls { display:flex; flex-wrap:wrap; gap:6px; }
+.journal-view-picker__controls:empty,.journal-view-picker small:empty,.journal-view-picker [hidden] { display:none !important; }
+.journal-view-picker__action,
+.journal-view-picker__timeframe,
+.journal-view-picker__remove {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; min-width:0; margin:0; padding:9px 14px;
+  font:inherit; line-height:1.2; cursor:pointer; transition:background-color .16s, border-color .16s, transform .16s;
+}
+.journal-view-picker__timeframe { border-style:solid; }
+.journal-view-picker__action:disabled,.journal-view-picker__remove:disabled { cursor:not-allowed; opacity:.55; }
+.journal-view-picker :is(.journal-view-picker__action,.journal-view-picker__timeframe,.journal-view-picker__remove):focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+
+/* Classic web: crisp, squared controls in the mono instrument typeface. */
+.send-journal__capture-card .journal-view-picker__action,
+.send-journal__capture-card .journal-view-picker__timeframe,
+.send-journal__capture-card .journal-view-picker__remove {
+  border:1px solid rgba(20,24,6,.3); border-radius:7px; background:rgba(20,24,6,.07); color:#141806;
+  font:600 10px/1.2 'JetBrains Mono',monospace; letter-spacing:.07em; text-transform:uppercase;
+}
+.send-journal__capture-card .journal-view-picker__action--primary { border-color:#141806; background:#141806; color:#deff62; }
+.send-journal__capture-card .journal-view-picker__action--cancel { background:transparent; color:#141806; }
+.send-journal__capture-card .journal-view-picker__timeframe { color:#141806; background-color:#efffae; color-scheme:light; }
+.send-journal__capture-card .journal-view-picker__timeframe option { background:#141806; color:#deff62; }
+.send-journal__capture-card .journal-view-picker__remove { border-style:dashed; }
+.send-journal__capture-card .journal-view-picker__action:not(:disabled):hover,
+.send-journal__capture-card .journal-view-picker__remove:not(:disabled):hover { border-color:#141806; background-color:rgba(20,24,6,.14); }
+.send-journal__capture-card .journal-view-picker__action--primary:not(:disabled):hover { background:#252c0b; color:#deff62; }
+
+/* Bento web: softer pill actions, still locked to the lime card's dark ink. */
+.b-send-card--lime .journal-view-picker__action,
+.b-send-card--lime .journal-view-picker__timeframe,
+.b-send-card--lime .journal-view-picker__remove {
+  border:1px solid rgba(20,24,6,.28); border-radius:999px; background:rgba(20,24,6,.08); color:#141806;
+  font:700 12px/1.2 'Space Grotesk',Inter,sans-serif;
+}
+.b-send-card--lime .journal-view-picker__action--primary { border-color:#141806; background:#141806; color:#deff62; }
+.b-send-card--lime .journal-view-picker__action--cancel { background:rgba(20,24,6,.035); color:#141806; }
+.b-send-card--lime .journal-view-picker__timeframe { color:#141806; background-color:#f3ffc4; color-scheme:light; }
+.b-send-card--lime .journal-view-picker__timeframe option { background:#141806; color:#deff62; }
+.b-send-card--lime .journal-view-picker__remove { border-style:dashed; }
+.b-send-card--lime .journal-view-picker__action:not(:disabled):hover,
+.b-send-card--lime .journal-view-picker__remove:not(:disabled):hover { border-color:#141806; background-color:rgba(20,24,6,.16); }
+.b-send-card--lime .journal-view-picker__action--primary:not(:disabled):hover { background:#252c0b; color:#deff62; }
+@media (max-width:480px) {
+  .journal-view-picker { width:100%; }
+  .journal-view-picker__controls { width:100%; }
+  .journal-view-picker__controls--actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .journal-view-picker__controls--actions .journal-view-picker__timeframe { grid-column:1/-1; width:100%; }
+  .journal-view-picker__controls--actions .journal-view-picker__action { width:100%; }
+  .journal-view-picker__controls--views .journal-view-picker__remove { flex:1 1 auto; }
+}
+.journal-view-picker__chart { width:100%; height:clamp(160px,calc(32vh / var(--ui-zoom, 1)),300px); min-height:0; overflow:hidden; position:relative; border-radius:12px; }
+.journal-view-picker__chart canvas { inset:0; }
+.journal-view-picker__chart button { display:none; }
